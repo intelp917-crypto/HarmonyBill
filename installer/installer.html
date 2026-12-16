@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>نصب HarmonyBill</title>
+<style>
+  :root { --primary:#2f7d5d; --primary-dark:#225c44; --primary-soft:#e7f3ee; --ink:#1b2a23; --muted:#62756c; --line:#dde5e0; --bg:#f2f6f4; --danger:#c0392b; --danger-soft:#fdecea; --amber:#b7791f; --amber-soft:#fdf6e3; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; }
+  body { font-family:"Vazirmatn","DejaVu Sans",Tahoma,sans-serif; background:radial-gradient(circle at 15% 10%, #e3f1ea 0%, var(--bg) 55%); color:var(--ink); font-size:15px; line-height:1.8; }
+  .wrap { max-width:900px; margin:0 auto; padding:26px 20px 40px; }
+  header { display:flex; align-items:center; justify-content:space-between; margin-bottom:22px; }
+  .brand { display:flex; align-items:center; gap:12px; }
+  .logo { width:46px; height:46px; border-radius:13px; background:linear-gradient(135deg,var(--primary),#3c9a74); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:24px; }
+  .brand h1 { margin:0; font-size:21px; }
+  .brand p { margin:0; font-size:12.5px; color:var(--muted); }
+  .ver { color:var(--muted); font-size:12.5px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:16px; padding:22px; box-shadow:0 6px 24px rgba(31,61,48,.06); margin-bottom:16px; }
+  .card h2 { margin:0 0 6px; font-size:17px; }
+  .muted { color:var(--muted); font-size:13.5px; }
+  .tabs { display:flex; gap:8px; margin-bottom:16px; }
+  .tab { flex:1; text-align:center; padding:13px 10px; border-radius:12px; border:1.5px solid var(--line); background:#fff; font-size:15px; font-weight:600; cursor:pointer; color:var(--muted); }
+  .tab.active { border-color:var(--primary); color:var(--primary-dark); background:var(--primary-soft); }
+  .tab:disabled { opacity:.45; cursor:not-allowed; }
+  .warn { background:var(--amber-soft); border:1px solid #f0dfae; color:#7a5a12; border-radius:12px; padding:10px 14px; font-size:13.5px; margin:10px 0; }
+  .danger { background:var(--danger-soft); border:1px solid #f3c3bd; color:#8c2a20; border-radius:12px; padding:10px 14px; font-size:13.5px; margin:10px 0; }
+  .disk { display:flex; align-items:center; gap:12px; border:1.5px solid var(--line); border-radius:12px; padding:12px 14px; margin:8px 0; cursor:pointer; }
+  .disk.sel { border-color:var(--primary); background:var(--primary-soft); }
+  .disk input { accent-color:var(--primary); width:18px; height:18px; }
+  .disk .name { font-weight:700; direction:ltr; font-family:monospace; font-size:14px; }
+  .disk .meta { color:var(--muted); font-size:13px; }
+  .disk .sz { margin-inline-start:auto; font-weight:700; }
+  .btn { border:0; border-radius:11px; padding:11px 22px; font-family:inherit; font-size:15px; font-weight:600; cursor:pointer; }
+  .btn-primary { background:var(--primary); color:#fff; }
+  .btn-primary:disabled { background:#a9c6b9; cursor:not-allowed; }
+  .btn-danger { background:var(--danger); color:#fff; }
+  .btn-ghost { background:#fff; border:1.5px solid var(--line); color:var(--ink); }
+  .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .grow { flex:1; }
+  .bar { height:14px; border-radius:8px; background:#e9efec; overflow:hidden; margin:14px 0 8px; }
+  .bar > div { height:100%; width:0; background:linear-gradient(90deg,var(--primary),#4fb185); transition:width .4s; }
+  .step { display:flex; justify-content:space-between; font-size:13.5px; }
+  pre.log { background:#14211b; color:#cfe3d9; border-radius:10px; padding:12px 14px; font-size:12px; line-height:1.7; max-height:190px; overflow:auto; direction:ltr; text-align:left; white-space:pre-wrap; font-family:"DejaVu Sans Mono",monospace; margin:10px 0 0; }
+  .ok { background:var(--primary-soft); border:1px solid #bfe0d1; color:var(--primary-dark); border-radius:12px; padding:12px 14px; font-weight:600; margin-top:10px; }
+  .err { background:var(--danger-soft); border:1px solid #f3c3bd; color:#8c2a20; border-radius:12px; padding:12px 14px; margin-top:10px; }
+  .hidden { display:none !important; }
+  ul.steps { margin:8px 0 0; padding-inline-start:18px; color:var(--muted); font-size:13.5px; }
+  footer { text-align:center; color:var(--muted); font-size:12.5px; margin-top:8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo">H</div>
+      <div><h1>نصب‌کننده HarmonyBill</h1><p>نرم‌افزار حساب‌داری و فروش هماهنگ</p></div>
+    </div>
+    <div class="ver" id="ver"></div>
+  </header>
+
+  <div id="choose">
+    <div class="tabs">
+      <button class="tab" id="tabInstall">۱. نصب تازه روی دیسک</button>
+      <button class="tab" id="tabUpdate">۲. به‌روزرسانی بدون پاک شدن داده</button>
+    </div>
+
+    <div class="card" id="panelInstall">
+      <h2>انتخاب دیسک برای نصب</h2>
+      <p class="muted">کل دیسک انتخاب‌شده پاک و به سه بخش تقسیم می‌شود: بوت، سیستم‌عامل و داده‌های برنامه. داده‌های برنامه در بخش جداگانه می‌ماند تا در به‌روزرسانی‌های بعدی حفظ شود.</p>
+      <div id="disks"></div>
+      <div class="danger">هشدار: با زدن دکمه نصب، <b>همه اطلاعات</b> روی دیسک انتخاب‌شده برای همیشه پاک می‌شود. اگر روی این دیسک اطلاعات مهم دارید، نصب را شروع نکنید.</div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn btn-primary" id="btnInstall" disabled>پاک کردن دیسک و نصب HarmonyBill</button>
+      </div>
+    </div>
+
+    <div class="card" id="panelUpdate">
+      <h2>به‌روزرسانی نسخه</h2>
+      <p class="muted">این گزینه نسخه برنامه و سیستم‌عامل را از روی همین ISO به‌روز می‌کند، ولی <b>پارتیشن داده‌های شما (فاکتورها، کالاها، حساب‌ها، تنظیمات و کد نصب) دست‌نخورده می‌ماند</b>.</p>
+      <ul class="steps">
+        <li>نسخه جدید فایل‌های سیستمی و برنامه را جایگزین می‌کند.</li>
+        <li>داده‌های فروشگاه روی پارتیشن جدا نگهداری می‌شود و فایل پایگاه داده شما بازنویسی نمی‌شود.</li>
+        <li>بعد از به‌روزرسانی، دستگاه به‌طور خودکار راه‌اندازی مجدد می‌شود.</li>
+      </ul>
+      <div id="updateNote"></div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn btn-primary" id="btnUpdate">شروع به‌روزرسانی بدون پاک شدن داده</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card hidden" id="progressCard">
+    <h2 id="progTitle">در حال اجرا…</h2>
+    <div class="step"><span id="stepText">آماده‌سازی…</span><span id="pctText">۰٪</span></div>
+    <div class="bar"><div id="barFill"></div></div>
+    <pre class="log" id="log"></pre>
+    <div id="result"></div>
+    <div class="row" id="afterRow" style="margin-top:12px"></div>
+  </div>
+
+  <footer>HarmonyBill — نسخه آفلاین | برای خروج از نصب‌کننده، دکمه‌های خاموشی/راه‌اندازی مجدد پایین صفحه را بزنید.</footer>
+  <div class="row" style="justify-content:center; margin-top:6px">
+    <button class="btn btn-ghost" id="btnPoweroff">خاموش کردن دستگاه</button>
+    <button class="btn btn-ghost" id="btnReboot">راه‌اندازی مجدد</button>
+  </div>
+</div>
+<script>
+const $ = (id) => document.getElementById(id);
+let state = null, selected = '', busy = false, currentMode = 'install';
+const fa = (n) => String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+const api = async (url, opts) => { const r = await fetch(url, opts); const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || 'خطا'); return d; };
+
+function showTab(mode) {
+  if (busy) return;
+  currentMode = mode;
+  $('tabInstall').classList.toggle('active', mode === 'install');
+  $('tabUpdate').classList.toggle('active', mode === 'update');
+  $('panelInstall').classList.toggle('hidden', mode !== 'install');
+  $('panelUpdate').classList.toggle('hidden', mode !== 'update');
+}
+
+function renderDisks() {
+  const box = $('disks'); box.innerHTML = '';
+  if (!state.disks.length) { box.innerHTML = '<div class="warn">دیسکی با ظرفیت حداقل ۲ گیگابایت پیدا نشد.</div>'; $('btnInstall').disabled = true; return; }
+  state.disks.forEach((d) => {
+    const el = document.createElement('label');
+    el.className = 'disk' + (selected === d.path ? ' sel' : '');
+    el.innerHTML = '<input type="radio" name="disk" ' + (selected === d.path ? 'checked' : '') + '><span class="name">' + d.path + '</span><span class="meta">' + d.model + (d.removable ? ' — قابل جداشدن' : ' — داخلی') + '</span><span class="sz">' + d.size + '</span>';
+    el.querySelector('input').onchange = () => { selected = d.path; renderDisks(); };
+    box.appendChild(el);
+  });
+  $('btnInstall').disabled = !selected;
+}
+
+async function load() {
+  try {
+    state = await api('/api/state');
+    $('ver').textContent = 'نسخه ' + state.version + (state.uefi ? ' — UEFI' : ' — BIOS');
+    renderDisks();
+    $('tabUpdate').disabled = false;
+    if (!state.update_available) {
+      $('btnUpdate').disabled = true;
+      $('updateNote').innerHTML = '<div class="warn">نصب قبلی HarmonyBill روی دیسک داخلی پیدا نشد. برای نصب اول از گزینه «نصب تازه» استفاده کنید.</div>';
+    }
+    const prog = await api('/api/progress');
+    if (prog.running || prog.done) { showProgress(); poll(); }
+    else showTab(state.mode === 'update' && state.update_available ? 'update' : 'install');
+  } catch (e) {
+    $('disks').innerHTML = '<div class="err">خطا در دریافت اطلاعات: ' + e.message + '</div>';
+  }
+}
+
+$('tabInstall').onclick = () => showTab('install');
+$('tabUpdate').onclick = () => showTab('update');
+$('btnInstall').onclick = async () => {
+  if (!selected) return;
+  if (!confirm('همه اطلاعات دیسک ' + selected + ' برای همیشه پاک می‌شود. مطمئنید؟')) return;
+  try { await api('/api/install', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ disk: selected }) }); started('در حال نصب HarmonyBill…'); } catch (e) { alert(e.message); }
+};
+$('btnUpdate').onclick = async () => {
+  if (!confirm('به‌روزرسانی انجام شود؟ داده‌های فروشگاه حفظ می‌شود و دستگاه راه‌اندازی مجدد می‌شود.')) return;
+  try { await api('/api/update', { method: 'POST' }); started('در حال به‌روزرسانی HarmonyBill…'); } catch (e) { alert(e.message); }
+};
+function started(title) { busy = true; $('progTitle').textContent = title; showProgress(); poll(); }
+function showProgress() { $('choose').classList.add('hidden'); $('progressCard').classList.remove('hidden'); }
+
+let timer = null;
+function poll() {
+  clearTimeout(timer);
+  api('/api/progress').then((p) => {
+    $('barFill').style.width = p.percent + '%';
+    $('pctText').textContent = fa(p.percent) + '٪';
+    $('stepText').textContent = p.step || '';
+    $('log').textContent = p.log || '';
+    $('log').scrollTop = $('log').scrollHeight;
+    if (p.error) {
+      $('result').innerHTML = '<div class="err">خطا: ' + p.error + '</div>';
+      $('afterRow').innerHTML = '<button class="btn btn-primary" onclick="location.reload()">بازگشت و تلاش دوباره</button>';
+      busy = false; return;
+    }
+    if (p.done) {
+      $('result').innerHTML = '<div class="ok">عملیات با موفقیت انجام شد. دستگاه را از دکمه زیر راه‌اندازی مجدد کنید.</div>';
+      $('afterRow').innerHTML = '<button class="btn btn-primary" id="btnDoneReboot">راه‌اندازی مجدد و شروع HarmonyBill</button>';
+      $('btnDoneReboot').onclick = () => power('reboot');
+      busy = false; return;
+    }
+    timer = setTimeout(poll, 600);
+  }).catch(() => { timer = setTimeout(poll, 1200); });
+}
+async function power(action) { try { await api('/api/power', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action }) }); $('result').innerHTML = '<div class="ok">' + (action === 'reboot' ? 'دستگاه در حال راه‌اندازی مجدد است…' : 'دستگاه در حال خاموش شدن است…') + '</div>'; } catch (e) { alert(e.message); } }
+$('btnPoweroff').onclick = () => { if (confirm('دستگاه خاموش شود؟')) power('poweroff'); };
+$('btnReboot').onclick = () => { if (confirm('دستگاه راه‌اندازی مجدد شود؟')) power('reboot'); };
+load();
+</script>
+</body>
+</html>

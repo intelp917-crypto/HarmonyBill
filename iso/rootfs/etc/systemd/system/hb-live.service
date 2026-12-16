@@ -1,0 +1,22 @@
+[Unit]
+Description=HarmonyBill live installer (graphical)
+After=systemd-user-sessions.service local-fs.target
+Conflicts=getty@tty1.service
+After=getty@tty1.service
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/hb-live.sh
+StandardInput=tty
+StandardOutput=tty
+TTYPath=/dev/tty1
+TTYReset=yes
+TTYVHangup=yes
+TTYVTDisallocate=yes
+Environment=HOME=/root
+Environment=XDG_RUNTIME_DIR=/run/hb-xdg
+ExecStartPre=/bin/mkdir -p /run/hb-xdg
+ExecStartPre=/bin/chmod 700 /run/hb-xdg
+
+[Install]
+WantedBy=multi-user.target

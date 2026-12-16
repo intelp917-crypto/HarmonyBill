@@ -1,0 +1,17 @@
+[Unit]
+Description=HarmonyBill accounting and sales server
+After=local-fs.target
+RequiresMountsFor=/var/lib/harmonybill
+Before=harmonybill-kiosk.service
+
+[Service]
+Type=simple
+ExecStart=/opt/harmonybill/harmonybill --data-dir /var/lib/harmonybill --addr 127.0.0.1:8080
+Restart=always
+RestartSec=2
+Environment=GOMEMLIMIT=96MiB
+Environment=HOME=/root
+LimitNOFILE=4096
+
+[Install]
+WantedBy=multi-user.target

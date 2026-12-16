@@ -1,0 +1,24 @@
+[Unit]
+Description=HarmonyBill kiosk UI (Chromium fullscreen)
+After=systemd-user-sessions.service local-fs.target harmonybill.service
+Wants=harmonybill.service
+Conflicts=getty@tty1.service
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/hb-kiosk.sh
+StandardInput=tty
+StandardOutput=tty
+TTYPath=/dev/tty1
+TTYReset=yes
+TTYVHangup=yes
+TTYVTDisallocate=yes
+Environment=HOME=/root
+Environment=XDG_RUNTIME_DIR=/run/hb-xdg
+ExecStartPre=/bin/mkdir -p /run/hb-xdg
+ExecStartPre=/bin/chmod 700 /run/hb-xdg
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

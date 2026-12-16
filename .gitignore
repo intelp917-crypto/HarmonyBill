@@ -1,0 +1,21 @@
+# dependencies & builds
+node_modules/
+frontend/dist/
+backend/bin/
+backend/data/
+backend/harmonybill
+backend/harmonybill.exe
+backend/internal/web/dist/*
+!backend/internal/web/dist/.keep
+*.iso
+iso/out/
+iso/work/
+keys/private.key
+*.db
+*.db-wal
+*.db-shm
+*.hbb
+.env
+.freebuff/
+iso/build.log
+*.tsbuildinfo

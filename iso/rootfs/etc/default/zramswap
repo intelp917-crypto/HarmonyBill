@@ -1,0 +1,4 @@
+# HarmonyBill low-memory tuning: compressed swap in RAM for 512MB machines
+ALGO=lz4
+PERCENT=40
+PRIORITY=100

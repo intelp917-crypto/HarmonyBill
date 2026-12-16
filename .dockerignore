@@ -1,0 +1,15 @@
+.git
+.freebuff
+**/node_modules
+frontend/dist
+backend/internal/web/dist
+backend/bin
+backend/data
+iso/out
+iso/work
+keys/private.key
+*.iso
+*.db
+*.db-wal
+*.db-shm
+*.hbb

@@ -1,0 +1,11 @@
+{
+  "HomepageLocation": "http://127.0.0.1:8080/",
+  "ShowHomeButton": false,
+  "BrowserSignin": 0,
+  "SyncDisabled": true,
+  "MetricsReportingEnabled": false,
+  "PromotionalTabsEnabled": false,
+  "DefaultBrowserSettingEnabled": false,
+  "BackgroundModeEnabled": false,
+  "HardwareAccelerationModeEnabled": true
+}
