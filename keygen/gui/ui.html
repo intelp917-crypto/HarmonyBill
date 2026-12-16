@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ساخت کد نصب HarmonyBill</title>
+<style>
+  :root { --primary:#2f7d5d; --primary-dark:#225c44; --primary-soft:#e7f3ee; --ink:#1b2a23; --muted:#62756c; --line:#dde5e0; --bg:#f2f6f4; --danger:#c0392b; --danger-soft:#fdecea; --amber:#8a6414; --amber-soft:#fdf6e3; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; font-family:"Vazirmatn","DejaVu Sans",Tahoma,sans-serif; background:radial-gradient(circle at 15% 8%, #e3f1ea 0%, var(--bg) 55%); color:var(--ink); font-size:15px; line-height:1.8; }
+  .wrap { max-width:960px; margin:0 auto; padding:24px 20px 44px; }
+  header { display:flex; align-items:center; justify-content:space-between; margin-bottom:18px; }
+  .brand { display:flex; align-items:center; gap:12px; }
+  .logo { width:46px; height:46px; border-radius:13px; background:linear-gradient(135deg,var(--primary),#3c9a74); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:24px; }
+  .brand h1 { margin:0; font-size:21px; }
+  .brand p { margin:0; font-size:12.5px; color:var(--muted); }
+  .badge { padding:4px 12px; border-radius:999px; font-size:12.5px; font-weight:600; }
+  .badge.ok { background:var(--primary-soft); color:var(--primary-dark); border:1px solid #bfe0d1; }
+  .badge.err { background:var(--danger-soft); color:#8c2a20; border:1px solid #f3c3bd; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:16px; padding:20px 22px; box-shadow:0 6px 24px rgba(31,61,48,.06); margin-bottom:16px; }
+  .card h2 { margin:0 0 4px; font-size:17px; }
+  .muted { color:var(--muted); font-size:13.5px; }
+  label.f { display:block; font-weight:600; font-size:13.5px; margin:12px 0 4px; }
+  label.f small { font-weight:400; color:var(--muted); font-size:12.5px; }
+  .input, select { width:100%; border:1.5px solid var(--line); border-radius:10px; padding:10px 12px; font-family:inherit; font-size:14.5px; background:#fbfdfc; color:var(--ink); outline:none; }
+  .input:focus, select:focus { border-color:var(--primary); background:#fff; }
+  .ltr { direction:ltr; text-align:left; font-family:"DejaVu Sans Mono",Consolas,monospace; font-size:13.5px; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  @media (max-width:700px) { .grid2 { grid-template-columns:1fr; } }
+  .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .btn { border:0; border-radius:10px; padding:10px 20px; font-family:inherit; font-size:14.5px; font-weight:600; cursor:pointer; }
+  .btn-primary { background:var(--primary); color:#fff; }
+  .btn-primary:hover { background:var(--primary-dark); }
+  .btn-primary:disabled { background:#a9c6b9; cursor:not-allowed; }
+  .btn-ghost { background:#fff; border:1.5px solid var(--line); color:var(--ink); }
+  .btn-danger { background:#fff; border:1.5px solid #f0b6ae; color:var(--danger); }
+  .btn-sm { padding:7px 14px; font-size:13.5px; }
+  .note { background:var(--primary-soft); border:1px solid #bfe0d1; color:var(--primary-dark); border-radius:11px; padding:9px 13px; font-size:13px; margin-top:10px; }
+  .warn { background:var(--amber-soft); border:1px solid #f0dfae; color:var(--amber); border-radius:11px; padding:9px 13px; font-size:13px; margin-top:10px; }
+  .err { background:var(--danger-soft); border:1px solid #f3c3bd; color:#8c2a20; border-radius:11px; padding:9px 13px; font-size:13.5px; margin-top:10px; white-space:pre-wrap; }
+  .hidden { display:none !important; }
+  textarea.input { min-height:96px; resize:vertical; }
+  .result { display:flex; gap:8px; align-items:flex-start; margin-top:12px; }
+  .result .keybox { flex:1; background:#14211b; color:#d9efe3; border-radius:11px; padding:12px 14px; font-size:12.5px; line-height:1.7; word-break:break-all; direction:ltr; text-align:left; font-family:"DejaVu Sans Mono",Consolas,monospace; }
+  .copy-ok { color:var(--primary-dark); font-size:13px; font-weight:600; }
+  .chips { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+  .chip { background:#f3f7f5; border:1px solid var(--line); border-radius:9px; padding:4px 10px; font-size:13px; }
+  .chip b { font-weight:700; }
+  .kv { display:grid; grid-template-columns:110px 1fr; gap:2px 10px; font-size:13.5px; margin-top:8px; }
+  .kv dt { color:var(--muted); }
+  .kv dd { margin:0; word-break:break-all; }
+  footer { text-align:center; color:var(--muted); font-size:12px; margin-top:6px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo">H</div>
+      <div><h1>ابزار کد نصب HarmonyBill</h1><p>ساخت و بررسی کد نصب آفلاین — بدون نیاز به اینترنت</p></div>
+    </div>
+    <span class="badge" id="keyBadge">در حال بررسی کلیدها…</span>
+  </header>
+
+  <div class="card" id="keyCard">
+    <h2>کلیدهای امضا</h2>
+    <div id="keyInfo" class="muted">…</div>
+    <div id="keyWarn" class="warn hidden"></div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn btn-danger btn-sm hidden" id="btnInit">ساخت جفت‌کلید جدید</button>
+      <button class="btn btn-ghost btn-sm" id="btnRefresh">بررسی دوباره</button>
+    </div>
+    <div id="initResult"></div>
+  </div>
+
+  <div class="card">
+    <h2>ساخت کد نصب</h2>
+    <p class="muted">کد دستگاه را از مشتری بگیرید (از «تنظیمات ← کد نصب»)، پلن و نام را وارد کنید و کد نصب را کپی و به او بدهید.</p>
+    <label class="f">کد دستگاه <small>— مثل EFZXFDPA-KTA32UZH-4DZF64KV</small></label>
+    <input class="input ltr" id="code" placeholder="EFZXFDPA-KTA32UZH-4DZF64KV" autocomplete="off">
+    <div class="grid2">
+      <div>
+        <label class="f">پلن</label>
+        <select id="plan">
+          <option value="pro">حرفه‌ای (pro) — نامحدود</option>
+          <option value="enterprise">سازمانی (enterprise) — نامحدود</option>
+        </select>
+      </div>
+      <div>
+        <label class="f">نام مشتری / فروشگاه</label>
+        <input class="input" id="name" placeholder="فروشگاه نمونه">
+      </div>
+      <div>
+        <label class="f">تاریخ انقضا <small>— خالی = دائمی</small></label>
+        <input class="input ltr" id="exp" placeholder="1406/12/29" autocomplete="off">
+      </div>
+    </div>
+    <div class="row" style="margin-top:14px">
+      <button class="btn btn-primary" id="btnIssue">ساخت کد نصب</button>
+      <span class="copy-ok hidden" id="issueOk">کد نصب ساخته شد.</span>
+    </div>
+    <div id="issueErr" class="err hidden"></div>
+    <div id="issueBox" class="hidden">
+      <label class="f">کد نصب (برای مشتری ارسال کنید)</label>
+      <div class="result">
+        <div class="keybox" id="issueKey"></div>
+        <button class="btn btn-ghost btn-sm" id="btnCopy">کپی</button>
+      </div>
+      <div class="chips" id="issueChips"></div>
+      <div class="note">این کد فقط برای همان کد دستگاه معتبر است. اگر یک قطعه سخت‌افزاری عوض شود، هنوز کار می‌کند؛ با تغییر دو قطعه باطل می‌شود.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>بررسی کد نصب</h2>
+    <p class="muted">کد نصب را اینجا بچسبانید تا امضای آن بررسی و محتوایش نمایش داده شود.</p>
+    <label class="f">کد نصب</label>
+    <textarea class="input ltr" id="lic" placeholder="HB1.…" spellcheck="false"></textarea>
+    <div class="row" style="margin-top:10px">
+      <button class="btn btn-primary" id="btnInspect">بررسی کد نصب</button>
+    </div>
+    <div id="inspectErr" class="err hidden"></div>
+    <div id="inspectBox" class="note hidden">
+      <b>امضا معتبر است.</b>
+      <dl class="kv" id="inspectKv"></dl>
+    </div>
+  </div>
+
+  <footer>HarmonyBill Keygen — خروجی ابزار در پوشه کلیدهای همین رایانه ذخیره می‌شود. این پنجره را بعد از کار ببندید.</footer>
+</div>
+<script>
+const $ = (id) => document.getElementById(id);
+const api = async (url, opts) => { const r = await fetch(url, opts); const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || 'خطای نامشخص'); return d; };
+const PLAN_LABEL = { pro: 'حرفه‌ای', enterprise: 'سازمانی' };
+
+async function loadState() {
+  try {
+    const s = await api('/api/state');
+    const badge = $('keyBadge');
+    if (s.has_private && s.has_public) {
+      badge.textContent = 'جفت‌کلید آماده است'; badge.className = 'badge ok';
+      $('keyInfo').innerHTML = 'کلید خصوصی و عمومی پیدا شد. کد نصب‌هایی که می‌سازید روی دستگاه‌های همین HarmonyBill کار می‌کنند.<div class="kv"><dt>پوشه کلیدها</dt><dd class="ltr">' + esc(s.keys_dir) + '</dd><dt>کلید عمومی</dt><dd class="ltr" style="font-size:12px">' + esc(s.public_hex) + '</dd></div>';
+      $('keyWarn').classList.add('hidden');
+      $('btnInit').classList.add('hidden');
+    } else if (s.has_public && !s.has_private) {
+      badge.textContent = 'کلید خصوصی پیدا نشد'; badge.className = 'badge err';
+      $('keyInfo').innerHTML = 'کلید عمومی موجود است ولی کلید خصوصی پیدا نشد. بررسی کد نصب کار می‌کند، ولی برای ساخت کد نصب باید فایل private.key را در پوشه کلیدها بگذارید:';
+      $('keyWarn').innerHTML = 'مسیر مورد انتظار: <span class="ltr">' + esc(s.private_path) + '</span>';
+      $('keyWarn').classList.remove('hidden');
+      $('btnInit').classList.add('hidden');
+    } else {
+      badge.textContent = 'جفت‌کلید ساخته نشده'; badge.className = 'badge err';
+      $('keyInfo').innerHTML = 'هنوز جفت‌کلیدی وجود ندارد. با دکمه زیر جفت‌کلید جدید بسازید. توجه: بعد از ساخت، برنامه HarmonyBill باید با کلید عمومی جدید ساخته شود.';
+      $('keyWarn').classList.add('hidden');
+      $('btnInit').classList.remove('hidden');
+    }
+  } catch (e) {
+    $('keyInfo').textContent = 'خطا در دریافت وضعیت: ' + e.message;
+  }
+}
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+
+$('btnRefresh').onclick = loadState;
+
+$('btnInit').onclick = async () => {
+  if (!confirm('جفت‌کلید جدید ساخته شود؟ کد نصب‌های قبلی باطل می‌شوند و برنامه باید با کلید عمومی جدید بازسازی شود.')) return;
+  try {
+    const r = await api('/api/init', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ force: true }) });
+    $('initResult').innerHTML = '<div class="note">جفت‌کلید ساخته شد. کلید خصوصی: <span class="ltr">' + esc(r.private_path) + '</span><br>کلید عمومی جدید: <span class="ltr" style="font-size:12px">' + esc(r.public_hex) + '</span></div>';
+    loadState();
+  } catch (e) { $('initResult').innerHTML = '<div class="err">' + esc(e.message) + '</div>'; }
+};
+
+$('btnIssue').onclick = async () => {
+  $('issueErr').classList.add('hidden'); $('issueBox').classList.add('hidden'); $('issueOk').classList.add('hidden');
+  const body = { code: $('code').value, plan: $('plan').value, name: $('name').value, exp: $('exp').value };
+  $('btnIssue').disabled = true;
+  try {
+    const r = await api('/api/issue', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    $('issueKey').textContent = r.key;
+    $('issueBox').classList.remove('hidden');
+    $('issueOk').classList.remove('hidden');
+    const p = r.payload;
+    const chips = ['پلن: ' + (PLAN_LABEL[p.plan] || p.plan)];
+    if (p.name) chips.push('نام: ' + p.name);
+    chips.push(p.exp ? 'اعتبار تا: ' + p.exp : 'اعتبار: دائمی');
+    $('issueChips').innerHTML = chips.map((c) => '<span class="chip"><b>' + esc(c) + '</b></span>').join('');
+  } catch (e) {
+    $('issueErr').textContent = e.message;
+    $('issueErr').classList.remove('hidden');
+  } finally {
+    $('btnIssue').disabled = false;
+  }
+};
+
+$('btnCopy').onclick = async () => {
+  const t = $('issueKey').textContent;
+  try { await navigator.clipboard.writeText(t); $('btnCopy').textContent = 'کپی شد'; setTimeout(() => $('btnCopy').textContent = 'کپی', 1200); }
+  catch { const r = document.createRange(); r.selectNodeContents($('issueKey')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); document.execCommand('copy'); $('btnCopy').textContent = 'کپی شد'; setTimeout(() => $('btnCopy').textContent = 'کپی', 1200); }
+};
+
+$('btnInspect').onclick = async () => {
+  $('inspectErr').classList.add('hidden'); $('inspectBox').classList.add('hidden');
+  try {
+    const r = await api('/api/inspect', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ license: $('lic').value }) });
+    const p = r.payload;
+    $('inspectKv').innerHTML =
+      '<dt>پلن</dt><dd>' + esc((PLAN_LABEL[p.plan] || p.plan) + ' (' + p.plan + ')') + '</dd>' +
+      '<dt>نام</dt><dd>' + esc(p.name || '—') + '</dd>' +
+      '<dt>انقضا</dt><dd>' + esc(p.exp || 'دائمی') + '</dd>' +
+      '<dt>کد دستگاه</dt><dd class="ltr">' + esc((p.h || []).join('-')) + '</dd>' +
+      '<dt>زمان صدور</dt><dd>' + esc(new Date((p.iat || 0) * 1000).toLocaleString('fa-IR')) + '</dd>';
+    $('inspectBox').classList.remove('hidden');
+  } catch (e) {
+    $('inspectErr').textContent = e.message;
+    $('inspectErr').classList.remove('hidden');
+  }
+};
+
+loadState();
+</script>
+</body>
+</html>
