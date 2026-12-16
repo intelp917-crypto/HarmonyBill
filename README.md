@@ -62,7 +62,7 @@ go run ./cmd/harmonybill --data-dir ./data --addr 127.0.0.1:8080
 
 ```bash
 bash iso/build.sh
-# خروجی: iso/out/harmonybill.iso (حدود ۱.۵ گیگابایت) + فایل sha256
+# خروجی: iso/out/harmonybill.iso (حدود ۶۰۰ مگابایت) + فایل sha256
 ```
 
 مستندات کامل نصب و استفاده:

@@ -16,7 +16,8 @@ ARG GO_VERSION=1.23.5
 ENV PATH=/usr/local/go/bin:$PATH \
     GOPROXY=https://mirrors.aliyun.com/goproxy/,direct \
     GOSUMDB=off GOTOOLCHAIN=local GOFLAGS=-mod=mod
-RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl \
+RUN sed -i 's|deb.debian.org|mirrors.aliyun.com|g' /etc/apt/sources.list.d/debian.sources \
+ && apt-get update && apt-get install -y --no-install-recommends ca-certificates curl \
  && rm -rf /var/lib/apt/lists/* \
  && curl -fsSL --retry 4 --retry-delay 2 "https://mirrors.aliyun.com/golang/go${GO_VERSION}.linux-amd64.tar.gz" -o /tmp/go.tgz \
  && tar -C /usr/local -xzf /tmp/go.tgz && rm /tmp/go.tgz
@@ -40,7 +41,8 @@ RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags "-s -w" -o /out/hb-inst
 # ---------- 3) live root filesystem + ISO ----------
 FROM debian:bookworm-slim AS iso
 ENV DEBIAN_FRONTEND=noninteractive
-RUN apt-get update && apt-get install -y --no-install-recommends \
+RUN sed -i 's|deb.debian.org|mirrors.aliyun.com|g' /etc/apt/sources.list.d/debian.sources \
+ && apt-get update && apt-get install -y --no-install-recommends \
       live-boot live-boot-initramfs-tools initramfs-tools linux-image-amd64 \
       squashfs-tools xorriso grub-pc-bin grub-efi-amd64-bin grub2-common mtools \
       dosfstools e2fsprogs gdisk parted rsync \
@@ -48,7 +50,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       xserver-xorg-core xserver-xorg xinit x11-xserver-utils xinput openbox \
       xserver-xorg-input-libinput \
       xserver-xorg-video-intel xserver-xorg-video-amdgpu xserver-xorg-video-nouveau xserver-xorg-video-fbdev xserver-xorg-video-vesa \
-      chromium fonts-vazirmatn fonts-dejavu-core \
+      chromium fonts-dejavu-core \
       cups cups-client cups-bsd printer-driver-all \
  && rm -rf /var/lib/apt/lists/* /var/cache/apt/*
 
