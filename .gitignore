@@ -19,3 +19,4 @@ keys/private.key
 .freebuff/
 iso/build.log
 *.tsbuildinfo
+release/

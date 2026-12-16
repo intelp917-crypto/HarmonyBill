@@ -52,10 +52,16 @@ go run . issue --private ../keys/private.key --code EFZXFDPA-KTA32UZH-4DZF64KV -
 
 ```bash
 go run . inspect --license "HB1.…" --public ../keys/public.key
-go run . inspect --license "HB1.…" --public ../keys/public.key --code EFZXFDPA-KTA32UZH-4DZF64KV
 ```
 
-خروجی: اعتبار امضا، پلن، نام، انقضا، شناسه‌های سخت‌افزاری و اینکه با کد دستگاه داده‌شده چند مورد تطابق دارد.
+اگر امضا با کلید عمومی معتبر باشد، محتوای کلید (پلن، نام، انقضا و سه شناسه سخت‌افزاری `h`) چاپ می‌شود؛ در غیر این صورت پیام «signature is not valid for this public key» نمایش داده می‌شود. برای مقایسه با دستگاه، شناسه‌های `h` را با کد دستگاه مشتری بسنجید (حداقل ۲ مورد از ۳ باید یکی باشد).
+
+نسخه ویندوزی آماده این ابزار در `release/hbkeygen.exe` است و همین دستورها را با همان پرچم‌ها اجرا می‌کند؛ مثلاً:
+
+```bat
+hbkeygen.exe issue --private keys\private.key --code EFZXFDPA-KTA32UZH-4DZF64KV --plan pro --name "فروشگاه نمونه"
+hbkeygen.exe inspect --license "HB1.…" --public keys\public.key
+```
 
 ## سخت‌افزار و تحمل تغییر یک قطعه
 
