@@ -102,7 +102,16 @@ fi
 prog 68 "پیکربندی سیستم"
 echo harmonybill > "$T/etc/hostname"
 printf '127.0.0.1\tlocalhost\n127.0.1.1\tharmonybill\n' > "$T/etc/hosts"
-rm -f "$T/etc/machine-id"
+# systemd refuses to boot when /etc/machine-id is missing and the root filesystem is still
+# read-only (the kernel mounts root as ro first). Always generate a fresh machine-id.
+mkdir -p "$T/etc"
+if [ -s /proc/sys/kernel/random/uuid ]; then
+  tr -d '-' < /proc/sys/kernel/random/uuid > "$T/etc/machine-id" || true
+else
+  echo "$(date +%s)$(date +%N)" | cut -c1-32 > "$T/etc/machine-id" || true
+fi
+[ -s "$T/etc/machine-id" ] || echo "0123456789abcdef0123456789abcdef" > "$T/etc/machine-id"
+chmod 444 "$T/etc/machine-id"
 W="$T/etc/systemd/system/multi-user.target.wants"
 mkdir -p "$W"
 rm -f "$W/hb-live.service"
@@ -157,7 +166,7 @@ menuentry 'HarmonyBill' {
     insmod part_gpt
     insmod ext2
     search --no-floppy --fs-uuid --set=root $U3
-    linux /boot/vmlinuz-$(ls "$T/boot" | sed -n 's/^vmlinuz-//p' | head -1) root=UUID=$U3 ro quiet
+    linux /boot/vmlinuz-$(ls "$T/boot" | sed -n 's/^vmlinuz-//p' | head -1) root=UUID=$U3 rw quiet
     initrd /boot/initrd.img-$(ls "$T/boot" | sed -n 's/^initrd.img-//p' | head -1)
 }
 EOF
