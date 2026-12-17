@@ -99,7 +99,7 @@
     <div class="row" id="afterRow" style="margin-top:12px"></div>
   </div>
 
-  <footer>HarmonyBill — نسخه آفلاین | برای خروج از نصب‌کننده، دکمه‌های خاموشی/راه‌اندازی مجدد پایین صفحه را بزنید.</footer>
+  <footer>HarmonyBill — نسخه آفلاین | توسعه‌دهنده: rahvandev.ir — تماس: 09023363676 | برای خروج از نصب‌کننده، دکمه‌های خاموشی/راه‌اندازی مجدد پایین صفحه را بزنید.</footer>
   <div class="row" style="justify-content:center; margin-top:6px">
     <button class="btn btn-ghost" id="btnPoweroff">خاموش کردن دستگاه</button>
     <button class="btn btn-ghost" id="btnReboot">راه‌اندازی مجدد</button>
@@ -180,7 +180,7 @@ function poll() {
       busy = false; return;
     }
     if (p.done) {
-      $('result').innerHTML = '<div class="ok">عملیات با موفقیت انجام شد. دستگاه را از دکمه زیر راه‌اندازی مجدد کنید.</div>';
+      $('result').innerHTML = '<div class="ok">عملیات با موفقیت انجام شد. دستگاه را از دکمه زیر راه‌اندازی مجدد کنید.<br><small>نکته: اگر با CD/DVD یا USB نصب کرده‌اید، قبل از راه‌اندازی مجدد آن را جدا کنید تا سیستم از روی دیسک نصب‌شده بالا بیاید.</small></div>';
       $('afterRow').innerHTML = '<button class="btn btn-primary" id="btnDoneReboot">راه‌اندازی مجدد و شروع HarmonyBill</button>';
       $('btnDoneReboot').onclick = () => power('reboot');
       busy = false; return;

@@ -20,3 +20,7 @@ keys/private.key
 iso/build.log
 *.tsbuildinfo
 release/
+
+# Rust build output
+backend/target/
+backend/web/dist/

@@ -432,6 +432,15 @@ function SystemTab() {
         <div className="divider" />
         <div className="pill-note">به‌روزرسانی برنامه: ISO نسخه جدید را روی USB بنویسید، از آن بوت کنید و گزینه «به‌روزرسانی بدون پاک شدن داده» را انتخاب کنید. داده‌های شما در پارتیشن جدا نگهداری می‌شود.</div>
       </Card>
+      <Card title="درباره برنامه و توسعه‌دهنده">
+        <dl className="kv">
+          <dt>نام برنامه</dt><dd>HarmonyBill — نرم‌افزار حساب‌داری و فروش هماهنگ</dd>
+          <dt>توسعه‌دهنده</dt><dd>تیم RahvanDev — <span className="ltr">rahvandev.ir</span></dd>
+          <dt>تماس</dt><dd className="ltr">09023363676</dd>
+          <dt>مخزن کد</dt><dd className="ltr" style={{ fontSize: 12 }}>github.com/intelp917-crypto/HarmonyBill</dd>
+          <dt>تغییر زبان</dt><dd>در کیوسک با <span className="ltr">Shift+Alt</span> یا دکمه گوشه پایین صفحه</dd>
+        </dl>
+      </Card>
     </div>
   )
 }

@@ -88,6 +88,8 @@ func (a *App) Handler() http.Handler {
 	mux.HandleFunc("POST /api/backup/restore/upload", a.authAlways(a.handleBackupRestoreUpload, admin))
 	mux.HandleFunc("POST /api/backup/restore/file", a.authAlways(a.handleBackupRestoreFile, admin))
 	mux.HandleFunc("POST /api/print/thermal", a.authAlways(a.handlePrintThermal, all))
+	mux.HandleFunc("GET /api/keyboard", a.authAlways(a.handleKeyboard, all))
+	mux.HandleFunc("POST /api/keyboard/toggle", a.authAlways(a.handleKeyboardToggle, all))
 
 	// ---- dashboard ----
 	mux.HandleFunc("GET /api/dashboard", a.auth(a.handleDashboard, all))

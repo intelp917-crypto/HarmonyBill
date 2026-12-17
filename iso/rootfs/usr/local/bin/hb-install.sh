@@ -132,18 +132,92 @@ if [ -d /sys/firmware/efi/efivars ]; then
   mount --bind /sys/firmware/efi/efivars "$T/sys/firmware/efi/efivars" 2>/dev/null || true
 fi
 
-# BIOS bootloader (always installed: core.img goes to the bios_grub partition)
-chroot "$T" grub-install --target=i386-pc --recheck --no-floppy "$DISK" || echo "WARN: BIOS grub-install failed"
-# UEFI bootloader
-if [ -d /sys/firmware/efi ]; then
-  chroot "$T" grub-install --target=x86_64-efi --efi-directory=/boot/efi --bootloader-id=HarmonyBill --recheck \
-    || chroot "$T" grub-install --target=x86_64-efi --efi-directory=/boot/efi --bootloader-id=HarmonyBill --no-nvram --removable \
-    || echo "WARN: UEFI grub-install failed"
-else
-  chroot "$T" grub-install --target=x86_64-efi --efi-directory=/boot/efi --bootloader-id=HarmonyBill --no-nvram --removable \
-    || echo "WARN: UEFI fallback grub-install failed"
+# GRUB config: boot the root filesystem by UUID (never by /dev/sdX name, which can change),
+# short timeout, no os-prober.
+cat > "$T/etc/default/grub" <<'GRUBCFG'
+GRUB_DEFAULT=0
+GRUB_TIMEOUT=2
+GRUB_TIMEOUT_STYLE=menu
+GRUB_DISTRIBUTOR="HarmonyBill"
+GRUB_CMDLINE_LINUX_DEFAULT="quiet"
+GRUB_CMDLINE_LINUX=""
+GRUB_DISABLE_LINUX_UUID=false
+GRUB_DISABLE_OS_PROBER=true
+GRUBCFG
+mkdir -p "$T/boot/grub"
+chroot "$T" grub-mkconfig -o /boot/grub/grub.cfg >/dev/null 2>&1 || fail "ساخت فایل grub.cfg ناموفق بود"
+if ! grep -q "root=UUID=$U3" "$T/boot/grub/grub.cfg"; then
+  # grub-probe may not resolve the UUID inside the chroot; write the entry directly.
+  mkdir -p "$T/boot/grub"
+  cat > "$T/boot/grub/grub.cfg" <<EOF
+set default=0
+set timeout=2
+set timeout_style=menu
+menuentry 'HarmonyBill' {
+    insmod part_gpt
+    insmod ext2
+    search --no-floppy --fs-uuid --set=root $U3
+    linux /boot/vmlinuz-$(ls "$T/boot" | sed -n 's/^vmlinuz-//p' | head -1) root=UUID=$U3 ro quiet
+    initrd /boot/initrd.img-$(ls "$T/boot" | sed -n 's/^initrd.img-//p' | head -1)
+}
+EOF
 fi
-chroot "$T" grub-mkconfig -o /boot/grub/grub.cfg >/dev/null 2>&1 || echo "WARN: grub-mkconfig failed"
+
+# BIOS bootloader (always installed: core.img goes to the bios_grub partition)
+BIOS_OK=0; EFI_OK=0
+if chroot "$T" grub-install --target=i386-pc --recheck --no-floppy "$DISK"; then BIOS_OK=1; else say "WARN: BIOS grub-install failed"; fi
+
+# UEFI bootloader: signed shim + signed GRUB chain (Secure Boot compatible).
+# We copy the Debian signed shim/GRUB files directly to both the removable fallback path
+# (\EFI\BOOT\BOOTX64.EFI) and the vendor path (\EFI\HarmonyBill\shimx64.efi), and write a
+# small early grub.cfg next to each loader that chainloads the real config from the root
+# filesystem by UUID. This works with or without NVRAM entries.
+SHIM=/usr/lib/shim/shimx64.efi.signed
+SIGNED_GRUB=/usr/lib/grub/x86_64-efi-signed/grubx64.efi.signed
+MOK=/usr/lib/shim/mmx64.efi.signed
+EARLY_CFG="$T/boot/efi/EFI/BOOT/grub.cfg"
+mkdir -p "$T/boot/efi/EFI/BOOT" "$T/boot/efi/EFI/HarmonyBill"
+cat > "$EARLY_CFG" <<EOF
+search --no-floppy --fs-uuid --set=root $U3
+set prefix=(\$root)/boot/grub
+configfile (\$root)/boot/grub/grub.cfg
+EOF
+if [ -f "$SHIM" ] && [ -f "$SIGNED_GRUB" ]; then
+  for d in "$T/boot/efi/EFI/BOOT" "$T/boot/efi/EFI/HarmonyBill"; do
+    cp -f "$SHIM" "$d/BOOTX64.EFI" || fail "کپی شیم امنیتی EFI ناموفق بود"
+    cp -f "$SHIM" "$d/shimx64.efi" || fail "کپی شیم امنیتی EFI ناموفق بود"
+    cp -f "$SIGNED_GRUB" "$d/grubx64.efi" || fail "کپی گراب امضاشده ناموفق بود"
+    [ -f "$MOK" ] && cp -f "$MOK" "$d/mmx64.efi" 2>/dev/null || true
+    cp -f "$EARLY_CFG" "$d/grub.cfg"
+  done
+  EFI_OK=1
+  say "Secure Boot chain installed (signed shim + signed GRUB)"
+elif [ -b "$EFI_PART" ]; then
+  # Fallback for images built without the signed packages
+  if chroot "$T" grub-install --target=x86_64-efi --efi-directory=/boot/efi --bootloader-id=HarmonyBill --removable --no-nvram --recheck; then
+    EFI_OK=1
+    cp -f "$T/boot/efi/EFI/BOOT/BOOTX64.EFI" "$T/boot/efi/EFI/HarmonyBill/grubx64.efi" 2>/dev/null || true
+    cp -f "$EARLY_CFG" "$T/boot/efi/EFI/HarmonyBill/grub.cfg" 2>/dev/null || true
+  else
+    say "WARN: UEFI grub-install failed"
+  fi
+fi
+
+# Register a UEFI NVRAM boot entry (BootOrder) when the firmware exposes variables.
+if [ "$EFI_OK" = "1" ] && [ -d /sys/firmware/efi/efivars ] && command -v efibootmgr >/dev/null 2>&1; then
+  for num in $(efibootmgr 2>/dev/null | sed -n 's/^Boot\([0-9A-Fa-f]\{4\}\)\*\{0,1\} HarmonyBill$/\1/p'); do
+    efibootmgr -b "$num" -B >/dev/null 2>&1 || true
+  done
+  if efibootmgr -c -d "$DISK" -p 2 -L "HarmonyBill" -l '\EFI\HarmonyBill\shimx64.efi' >/dev/null 2>&1; then
+    say "UEFI NVRAM boot entry created"
+  else
+    say "WARN: could not create UEFI NVRAM boot entry; removable path will be used"
+  fi
+fi
+if [ "$BIOS_OK$EFI_OK" = "00" ]; then fail "نصب بوت‌لودر ناموفق بود"; fi
+if ! grep -q "root=UUID=$U3" "$T/boot/grub/grub.cfg"; then fail "فایل grub.cfg معتبر نیست"; fi
+mkdir -p "$T/boot/efi/EFI/BOOT"
+if [ -d /sys/firmware/efi ] && [ ! -f "$T/boot/efi/EFI/BOOT/BOOTX64.EFI" ]; then fail "فایل بوت EFI ساخته نشد"; fi
 
 prog 94 "پاک‌سازی و پایان کار"
 sync

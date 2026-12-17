@@ -6,6 +6,11 @@ export LC_ALL=C.UTF-8
 
 /usr/bin/xsetroot -solid "#1f4d3b" >/dev/null 2>&1 || true
 
+# Keyboard layouts: Persian (default) + English, switched with Shift+Alt.
+if command -v setxkbmap >/dev/null 2>&1; then
+  setxkbmap -layout ir,us -option grp:alt_shift_toggle -option grp_led:scroll >/dev/null 2>&1 || true
+fi
+
 if [ -x /usr/bin/openbox-session ]; then
   /usr/bin/openbox-session >/dev/null 2>&1 &
 else

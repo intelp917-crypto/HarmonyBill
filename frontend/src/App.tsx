@@ -50,6 +50,7 @@ function Shell() {
   const loc = useLocation()
   const [now, setNow] = useState(new Date())
   const [showUserMenu, setShowUserMenu] = useState(false)
+  const [kb, setKb] = useState<{ available: boolean; layout: string } | null>(null)
   const idleRef = useRef<number>(Date.now())
   const lockMinutes = Math.max(1, Number(settings.lock_minutes || 5))
 
@@ -76,6 +77,13 @@ function Shell() {
   }, [lockMinutes, lock])
 
   useEffect(() => { setShowUserMenu(false) }, [loc.pathname])
+
+  useEffect(() => {
+    api('/api/keyboard').then(setKb).catch(() => { /* not supported outside kiosk */ })
+  }, [])
+  const toggleKeyboard = async () => {
+    try { setKb(await api('/api/keyboard/toggle', { method: 'POST' })) } catch { /* ignore */ }
+  }
 
   useEffect(() => {
     reloadLicense()
@@ -128,6 +136,10 @@ function Shell() {
         </nav>
         <div className="side-foot">
           <button className="nav-item" onClick={lock}><Icon name="lock" /><span className="nav-label">قفل صفحه</span></button>
+          <div className="dev-credit">
+            توسعه‌دهنده: <span dir="ltr">rahvandev.ir</span>
+            <br />تماس: <span dir="ltr">09023363676</span>
+          </div>
         </div>
       </aside>
       <div className="main">
@@ -172,6 +184,11 @@ function Shell() {
           </Routes>
         </main>
       </div>
+      {kb?.available && (
+        <button className="kbd-toggle" onClick={toggleKeyboard} title="تغییر زبان صفحه‌کلید (Shift+Alt)" aria-label="تغییر زبان صفحه‌کلید">
+          {kb.layout === 'en' ? 'EN' : 'فارسی'}
+        </button>
+      )}
     </div>
   )
 }

@@ -3,6 +3,7 @@
 **/node_modules
 frontend/dist
 backend/internal/web/dist
+backend/target
 backend/bin
 backend/data
 iso/out

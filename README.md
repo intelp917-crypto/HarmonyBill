@@ -2,7 +2,7 @@
 
 HarmonyBill یک برنامه کامل و **کاملاً آفلاین** برای حساب‌داری، فروش، صندوق (POS)، انبار، خرید، مشتریان، چک‌ها، اقساط، کارمندان و گزارش‌هاست که برای همه اصناف مناسب است. رابط کاربری فارسی و راست‌به‌چپ، تاریخ شمسی و واحد پول تومان است. برنامه به‌صورت یک **ISO قابل نصب و بوت‌شدن** تحویل داده می‌شود؛ دستگاه بدون نمایش سیستم‌عامل، مستقیم وارد برنامه می‌شود و روی سخت‌افزار ضعیف (۶۴ بیتی، ۵۱۲ مگابایت رم) هم کار می‌کند.
 
-- تیم توسعه: [rahvandev.ir](https://rahvandev.ir) — تماس: 09023363676 (جزئیات در [docs/TEAM.md](docs/TEAM.md))
+- تیم توسعه: rahvandev.ir — تماس: 09023363676 (جزئیات در [docs/TEAM.md](docs/TEAM.md))
 - مخزن گیت: `https://github.com/intelp917-crypto/HarmonyBill.git`
 
 ## امکانات
@@ -26,7 +26,7 @@ HarmonyBill یک برنامه کامل و **کاملاً آفلاین** برای
 ## ساختار پروژه
 
 ```
-backend/      سرور Go + SQLite (modernc.org/sqlite، بدون CGO) و API
+backend/      سرور Rust (axum) + SQLite (rusqlite با SQLite جاسازی‌شده) و API
 frontend/     رابط کاربری React 18 + TypeScript + Vite (فارسی RTL، فونت وزیرمتن)
 keygen/       ابزار خط فرمان تولید جفت‌کلید و صدور/بررسی کد نصب
 installer/    نصب‌کننده گرافیکی فارسی روی ISO (برنامه Go مستقل)
@@ -37,19 +37,19 @@ docs/         مستندات فارسی
 
 ## شروع سریع (توسعه)
 
-نیازمندی‌ها: Go 1.23+، Node.js 20+.
+نیازمندی‌ها: Rust (cargo) 1.80+، Node.js 20+.
 
 ```bash
 # ۱) ساخت رابط کاربری و کپی آن در بک‌اند
 cd frontend
 npm install
 npm run build
-rm -rf ../backend/internal/web/dist/* && cp -r dist/. ../backend/internal/web/dist/ && touch ../backend/internal/web/dist/.keep
+rm -rf ../backend/web/dist && cp -r dist ../backend/web/dist
 
 # ۲) اجرای سرور
 cd ../backend
-go test ./internal/app/ -count=1
-go run ./cmd/harmonybill --data-dir ./data --addr 127.0.0.1:8080
+cargo build --release
+./target/release/harmonybill --data-dir ./data --addr 127.0.0.1:8080
 ```
 
 سپس مرورگر را روی `http://127.0.0.1:8080` باز کنید. بار اول صفحه «راه‌اندازی اولیه» نمایش داده می‌شود.
@@ -58,7 +58,7 @@ go run ./cmd/harmonybill --data-dir ./data --addr 127.0.0.1:8080
 
 ## ساخت ISO نصب
 
-نیازمندی: Docker. (اسکریپت داخل Docker همه چیز را می‌سازد: فرانت‌اند، باینری‌های استاتیک Go، ریشه سیستم زنده دبیان، squashfs و ISO هایبرید BIOS+UEFI.)
+نیازمندی: Docker. (اسکریپت داخل Docker همه چیز را می‌سازد: فرانت‌اند، باینری Rust، ریشه سیستم زنده دبیان، squashfs و ISO هایبرید BIOS+UEFI با شیم و گراب امضاشده برای Secure Boot.)
 
 ```bash
 bash iso/build.sh
@@ -72,6 +72,12 @@ bash iso/build.sh
 - [docs/LICENSE_KEYGEN.md](docs/LICENSE_KEYGEN.md) — ساخت کد نصب و مدیریت کلیدها
 - [docs/DEVELOPER.md](docs/DEVELOPER.md) — معماری، پایگاه داده، API، تست‌ها و پایپ‌لاین ISO
 - [docs/TEAM.md](docs/TEAM.md) — اطلاعات تیم
+
+## توسعه‌دهنده
+
+- وب‌سایت: rahvandev.ir
+- تماس: 09023363676
+- مخزن گیت: https://github.com/intelp917-crypto/HarmonyBill.git
 
 ## وضعیت بررسی‌ها
 

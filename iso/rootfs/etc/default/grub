@@ -1,0 +1,10 @@
+# GRUB defaults for the installed HarmonyBill system.
+# The installer rewrites this file before running grub-mkconfig.
+GRUB_DEFAULT=0
+GRUB_TIMEOUT=2
+GRUB_TIMEOUT_STYLE=menu
+GRUB_DISTRIBUTOR="HarmonyBill"
+GRUB_CMDLINE_LINUX_DEFAULT="quiet"
+GRUB_CMDLINE_LINUX=""
+GRUB_DISABLE_LINUX_UUID=false
+GRUB_DISABLE_OS_PROBER=true
